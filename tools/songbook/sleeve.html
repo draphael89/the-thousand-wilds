@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a211f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Songs of the Wilds</title>
+<link rel="icon" href="data:,">
+<style>/* PAPER */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+  <symbol id="sun" viewBox="0 0 50 50">
+    <path d="M25 1 27 9 25 12 23 9ZM25 49 27 41 25 38 23 41ZM1 25 9 23 12 25 9 27ZM49 25 41 23 38 25 41 27Z" fill="currentColor" stroke="none"/>
+    <path d="M13 13 Q25 1 37 13 Q49 25 37 37 Q25 49 13 37 Q1 25 13 13ZM6 6 16 16M44 44 34 34M6 44 16 34M40 10 34 16" stroke-width="1"/>
+    <path d="M25 13 Q34 18 34 25T25 37Q16 32 16 25T25 13Z" stroke-width="1.6"/>
+    <path fill="currentColor" d="M25 16 29 25 25 34 21 25Z" stroke="none"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M4 5h16M4 11h10M4 17h6M18 9v9c0 2-5 3-5 .5s4-2.6 5-2.2m0-7.3 3 1.5"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M6 5v14" stroke-width="2"/><path fill="currentColor" stroke="none" d="M19 4 7 12l12 8Z"/></symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path d="m6 3 15 9L6 21Z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M5.5 4h4v16h-4zm9 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="tour-icon" viewBox="0 0 24 24"><path d="M2 6h13M2 12h8M2 18h5M14 11l7 4-7 4Z"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.3L4 8m0-5v5h5"/></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9l5 6m0-6-5 6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9c0-3.5 5.3-3.6 5.3-.4 0 2.1-3 2.5-3 4.7m0 3.3v.2"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="corner" viewBox="0 0 80 80">
+    <path d="M79 1H1v78m1-31C9 24 24 9 48 2M6 24V6h18M6 36l17-13L36 6" stroke-width="1"/>
+    <path d="m5 13 3-5 5-3-3 5zM13 23q-4-6 3-11 1 5-3 11M23 13q-6-4-11 3 5 1 11-3M19 19l7-3-3 7-6 3ZM1 68l3 6-3 6zM68 1l6 3 6-3z" fill="currentColor" stroke="none"/>
+  </symbol>
+</svg>
+<canvas id="haze" width="64" height="38" aria-hidden="true"></canvas>
+<div class="wash"></div>
+<main>
+  <header>
+    <div id="brand"><svg><use href="#sun"/></svg><h1>Songs of the Wilds</h1></div>
+    <nav id="worlds" aria-label="Compare worlds at the same bar">
+      <div class="slot" data-slot="0">
+        <button id="worldA" class="listen" aria-pressed="true" aria-keyshortcuts="a"><b>A</b><span>solstice</span></button>
+        <button class="edit" aria-label="Choose world A" title="Choose world A"><svg><use href="#arrow"/></svg></button>
+      </div>
+      <span class="hinge" aria-hidden="true"></span>
+      <div class="slot" data-slot="1">
+        <button id="worldB" class="listen" aria-pressed="false" aria-keyshortcuts="b"><b>B</b><span>wild-05</span></button>
+        <button class="edit" aria-label="Choose world B" title="Choose world B"><svg><use href="#arrow"/></svg></button>
+      </div>
+    </nav>
+    <div class="utilities">
+      <button id="volume" title="Volume" aria-label="Volume" aria-expanded="false" aria-controls="mixer">
+        <svg><use href="#vol"/></svg>
+      </button>
+      <div id="mixer" hidden>
+        <div id="levelRow">
+          <button id="muteButton" aria-label="Mute" aria-pressed="false"><svg><use href="#vol"/></svg></button>
+          <input type="range" id="level" min="0" max="100" value="80" aria-label="Music volume">
+          <output for="level" id="amount">80%</output>
+        </div>
+        <div id="parts" role="group" aria-label="Players">
+          <button id="ensemble" aria-pressed="true">Ensemble</button>
+          <button id="solo" aria-pressed="false">Melody only</button>
+        </div>
+      </div>
+      <button id="help" aria-label="About and keyboard controls" title="About and keyboard controls"><svg><use href="#more"/></svg></button>
+    </div>
+  </header>
+  <section id="stage" aria-label="The Thousand Wilds, a living landscape">
+    <div class="etch" aria-hidden="true"></div>
+    <figure aria-busy="true">
+      <canvas id="world" width="480" height="288" role="img" aria-label="The Sunwash"></canvas>
+      <div class="adornment" aria-hidden="true">
+        <svg><use href="#corner"/></svg><svg><use href="#corner"/></svg>
+        <svg><use href="#corner"/></svg><svg><use href="#corner"/></svg>
+      </div>
+      <div id="turn" aria-hidden="true"><svg><use href="#sun"/></svg></div>
+      <p id="visual-error" role="status" hidden></p>
+    </figure>
+  </section>
+  <section id="player" aria-label="Music player">
+    <button id="movement" aria-label="Choose movement" aria-haspopup="dialog" title="Choose movement (L)">
+      <span class="eyebrow"><svg><use href="#list"/></svg><span id="trackNumber">01 / 15</span><i></i><span id="place">The Sunwash</span><svg><use href="#arrow"/></svg></span>
+      <span id="title" aria-live="polite">The Hour in the Boughs</span>
+    </button>
+    <div class="controls">
+      <button id="restart" title="Restart movement (Home)" aria-label="Restart movement"><svg><use href="#replay"/></svg></button>
+      <button id="prev" title="Previous movement (←)" aria-label="Previous movement"><svg><use href="#back"/></svg></button>
+      <button id="play" title="Play (Space)" aria-label="Play" aria-keyshortcuts="Space"><svg><use href="#start"/></svg></button>
+      <button id="next" title="Next movement (→)" aria-label="Next movement"><svg><use href="#back"/></svg></button>
+      <button id="tour" title="Tour all movements, 16 bars each (T)" aria-label="Tour all movements" aria-pressed="false"><svg><use href="#tour-icon"/></svg></button>
+    </div>
+    <div id="arrange">
+      <div id="mood" role="group" aria-label="Arrangement">
+        <button id="quiet" aria-pressed="true">Calm</button><button id="tension" aria-pressed="false">Tension</button>
+      </div>
+      <div id="variation">
+        <button id="subtract" title="Previous variation" aria-label="Previous variation"><svg><use href="#left"/></svg></button>
+        <span>Variation <span id="cycle">01</span></span>
+        <button id="add" title="Next variation" aria-label="Next variation"><svg><use href="#left"/></svg></button>
+      </div>
+    </div>
+    <div id="timeline">
+      <output id="time" for="seek">0:00</output>
+      <div id="score">
+        <canvas id="ink" aria-hidden="true"></canvas>
+        <div id="cursor"></div>
+        <input id="seek" type="range" min="0" max="16" step="0.0625" value="0" aria-label="Seek in the current 16 bars">
+      </div>
+      <output id="bar" for="seek">Bar 01</output>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="contents" aria-labelledby="allSongs">
+  <div class="heading"><h2 id="allSongs">Movements</h2><button class="close" aria-label="Close movements"><svg><use href="#cross"/></svg></button></div>
+  <div id="tracks"></div>
+</dialog>
+<dialog id="valleys" aria-labelledby="allWorlds">
+  <div class="heading"><h2 id="allWorlds">World A</h2><button class="close" aria-label="Close worlds"><svg><use href="#cross"/></svg></button></div>
+  <form id="custom"><input id="seed" maxlength="56" aria-label="World seed" placeholder="Type a world seed" autocomplete="off" spellcheck="false" autocapitalize="off" required><button id="choose" type="submit">Choose</button></form>
+  <p>Choose from 128 worlds or type your own seed. The music keeps its place.</p>
+  <div id="seeds"></div>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="heading"><h2 id="aboutTitle">The listening room</h2><button class="close" aria-label="Close help"><svg><use href="#cross"/></svg></button></div>
+  <div class="notes">
+    <p>Hear the score of <em>The Thousand Wilds</em> unfold as you listen. Every instrument and landscape grows from code. The adventure itself lives in the separate game.</p>
+    <p>Open the song title to go anywhere. Select A or B to hear the same passage in another world. Use the arrows beside their names to choose from 128 seeds or type your own.</p>
+    <p>The gold line follows the melody. Choose Melody only under Volume to hear it pass between players. Touch the score to revisit a bar. Music continues beyond each sixteen-bar page. Tour takes you to the next movement at the page turn.</p>
+    <div id="credits"></div>
+    <dl>
+      <dt>Play or pause</dt><dd>Space</dd>
+      <dt>Previous or next movement</dt><dd>←　→</dd>
+      <dt>Choose movement</dt><dd>L</dd>
+      <dt>Switch world</dt><dd>A　B</dd>
+      <dt>Change seed</dt><dd>[　]</dd>
+      <dt>Switch arrangement</dt><dd>C</dd>
+      <dt>Previous or next variation</dt><dd>−　+</dd>
+      <dt>Restart</dt><dd>Home</dd>
+      <dt>Tour or stay</dt><dd>T</dd>
+      <dt>Isolate the melody</dt><dd>S</dd>
+      <dt>Mute or unmute</dt><dd>M</dd>
+    </dl>
+  </div>
+</dialog>
+<!-- PLAYER -->
+</body>
+</html>
