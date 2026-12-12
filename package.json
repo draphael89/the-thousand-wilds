@@ -1,0 +1,18 @@
+{
+  "name": "the-thousand-wilds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test",
+    "inspect": "node tools/inspect.mjs",
+    "build": "node tools/build.mjs",
+    "site": "node tools/site.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}

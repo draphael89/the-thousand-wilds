@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Thousand Wilds</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--cream:#f4e7c5;--gold:#efbf68;--dim:#afc1b9;--ink:#091a1f;--line:#38514e;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 48% 45%,#203b39,var(--ink) 72%);color:var(--cream);display:flex;height:100dvh;font:16px Georgia,serif;overflow:hidden}
+main{position:relative;display:grid;place-items:center;flex:1;min-width:0;min-height:0;isolation:isolate;touch-action:none;user-select:none}
+#frame{position:relative;box-shadow:0 15px 70px #001216,0 0 0 4px #101f23,0 0 0 5px #92744588}
+canvas{display:block;image-rendering:pixelated;touch-action:none}
+#title,#message,#note,#menu{position:absolute;text-shadow:0 2px 3px #031216}
+#title,#message,#note{left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+#title{bottom:calc(100% + 22px);font-variant:small-caps;letter-spacing:.15em;font-size:22px;white-space:nowrap}
+#title::before,#title::after{content:'✦';color:var(--gold);font-size:.65em;margin:0 1em}
+#message{top:calc(100% + 21px);font-size:14px;letter-spacing:.035em;color:#dacda9;white-space:nowrap}
+.tight #title{display:none}
+.tight #message,#note{top:auto;bottom:12px;background:#07191ded;padding:9px 16px;border-block:1px solid #dfb57080}
+#note{width:max-content;max-width:94%;font-size:15px;line-height:1.4}
+#note strong{display:block;letter-spacing:.16em;font:600 11px/1.7 system-ui,sans-serif;text-transform:uppercase;color:var(--gold)}
+.roomy #note{top:calc(100% + 16px);background:none;bottom:auto;padding:0;border:0}
+button,select,input{font:inherit;border:1px solid var(--line);background:#152d30;color:var(--cream);border-radius:3px;min-height:38px;min-width:0;padding:7px 10px;cursor:pointer}
+input{cursor:text}
+button:disabled{opacity:.45;cursor:default}#retreat{margin-top:8px;border-color:var(--gold);width:100%}#quest{color:var(--gold);font-size:16px}button:hover,button:focus-visible,select:hover,input:focus-visible{border-color:var(--gold);color:white}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#menu{right:0;bottom:calc(100% + 15px);background:#081920db;border:1px solid #dbb46688;box-shadow:0 2px 7px #08171b66;padding:6px 12px;display:flex;align-items:center;gap:8px;font-size:14px}
+#actions{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);display:flex;gap:8px;max-width:99%;justify-content:center}
+main:not(.roomy) #note{top:9px;bottom:auto;max-width:calc(100% - 124px);padding:6px 12px}
+main.compact:not(.roomy) #note{left:9px;transform:none;max-width:calc(100% - 77px);font-size:13px}
+main.compact:not(.roomy) #note strong{display:none}
+main.lower-space:not(.roomy) #actions{bottom:auto;top:calc(100% + 3px)}
+main.tall #actions{bottom:auto;top:calc(100% + 73px)}
+main.compact:not(.lower-space) #actions{bottom:3px}
+#read,#fly{background:#071b21ed;color:var(--gold);border-color:#947449;white-space:nowrap}
+#menu svg,#sound svg{color:var(--gold)}
+#sound{position:absolute;left:0;bottom:calc(100% + 15px);display:flex;gap:8px;align-items:center;justify-content:center;border-color:#dbb46677;background:#081920db;color:var(--gold);font-size:14px;min-width:38px}
+#sound[aria-pressed=false] .playing,#sound[aria-pressed=true] .muted{display:none}
+.tight #sound{top:max(9px,env(safe-area-inset-top));left:auto;right:max(56px,env(safe-area-inset-right));bottom:auto;background:#07191dcc}
+.compact #sound span,.tight #sound span{display:none}
+.compact #sound{min-width:40px;padding:6px}
+@media(max-width:760px),(pointer:coarse){.tall #sound{bottom:calc(100% + 72px);left:50%;transform:translateX(-50%)}
+.tall #sound span{display:inline}}
+#track{color:var(--cream);font-size:17px}
+#mix label{display:flex;justify-content:space-between;align-items:center}
+#mix output{color:var(--dim);font-variant-numeric:tabular-nums}
+#song-info{color:#9fbaae;font-size:13px}
+#mix{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.compact #title{font-size:18px}
+.tight #menu,.compact #menu{font-size:0;gap:0;padding:5px 9px}
+.tight #menu{top:max(9px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));bottom:auto}
+aside{display:flex;flex-direction:column;width:304px;max-width:48vw;background:#0c2024;border-left:1px solid #b1874d88;--inset:18px;padding:0 max(var(--inset),env(safe-area-inset-right)) 0 var(--inset)}
+#entries{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#38514e transparent;padding:4px 4px max(15px,env(safe-area-inset-bottom));margin-inline:-4px}
+header,form,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header{padding:max(14px,env(safe-area-inset-top)) 0 6px}
+header button{font-size:22px;line-height:1;padding:4px 10px}
+h1,h2{font-weight:400;line-height:1.2;margin:0}
+h1{font-size:25px}
+h2{font-size:22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+label,#status{font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:13px 0 5px;display:block}
+#status{margin:0 0 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#status span{color:var(--dim);letter-spacing:.03em;font-weight:400;font-variant-numeric:tabular-nums}
+form input,.row button{flex:1}
+.row{margin-top:12px;align-items:stretch}
+.row button{font-size:15px;padding-inline:5px}
+p{margin:6px 0 0;color:var(--dim);font-size:14px;line-height:1.4}
+#account{margin:0 0 10px;font-weight:400;color:#f6e4b9;font-size:19px}
+#follow{flex:1.75;border-color:#ad8952;color:#ffe29a}
+#audio[aria-pressed=true]{color:var(--gold)}
+#sighting{font-style:italic;color:var(--cream);font-size:15px}
+#controls{font:12px/1.45 system-ui,sans-serif;margin-top:10px}
+select,input[type=range]{width:100%}
+input[type=range]{padding:0;margin:0;accent-color:var(--gold);cursor:pointer;min-height:24px}
+label[for=sky]{display:flex;justify-content:space-between}
+#resume{width:100%;color:var(--ink);background:var(--gold);margin-top:10px}
+#resume:hover{background:#ffda95}
+[hidden]{display:none!important}
+@media(max-height:680px){
+ aside{--inset:14px}header{padding-top:max(6px,env(safe-area-inset-top))}
+ h1{font-size:22px}h2{font-size:20px;margin-top:11px;padding-top:10px}
+ label{margin-top:10px}
+}
+@media(max-width:775px) and (orientation:portrait),(max-width:550px){
+ body{flex-direction:column}
+ body:has(aside:not([hidden])) main{flex:none;height:min(52dvh,60vw + 30px)}
+ aside{flex:1;min-height:0;width:100%;max-width:none;border:0;border-top:1px solid #b1874d88}
+ header{padding-top:8px}
+}
+@media(max-width:760px), (pointer:coarse){
+ #actions button{font-size:12px;padding-inline:7px;white-space:normal}
+ #message{white-space:normal;width:max-content;max-width:96%;font-size:13px}
+ #menu,button,select,input{min-height:44px}
+ #menu{min-width:44px;justify-content:center}
+ .tall #menu{top:calc(100% + 124px);bottom:auto;right:50%;transform:translateX(50%);font-size:15px;gap:8px;padding-inline:14px}
+}
+@media(max-width:760px){#note{font-size:14px}#title{font-size:16px}}
+@media(max-height:440px) and (orientation:landscape){
+ aside{width:282px;--inset:14px}
+ #message{font-size:12px}
+}
+
+#touch{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));right:12px;display:none;gap:5px;grid-template-columns:repeat(3,auto);pointer-events:none}
+#touch button{touch-action:none;min-height:48px;color:#fff1bc;background:#091b22dc;border:1px solid #e6be7680;border-radius:50%;width:54px;height:54px;padding:0;font:600 11px system-ui;pointer-events:auto}
+#touch button[data-act=strike]{background:#782335ee;color:#ffe5a5;grid-column:3;grid-row:1/3;align-self:center;width:72px;height:72px;font-size:14px}
+#touch button.pressed{background:var(--gold);color:#152329}
+@media(pointer:coarse){#touch{display:grid}main:not(.tall) #touch button{width:44px;height:44px}main:not(.tall) #touch button[data-act=strike]{width:57px;height:57px}}
+#decision{position:fixed;inset:0;background:linear-gradient(180deg,#06152685,#061318ee);display:grid;place-items:center;z-index:5;overflow:auto;overscroll-behavior:contain}
+#choice{width:min(720px,94vw);text-align:center;padding:20px 12px 28px}
+#choice h1{font-size:clamp(24px,4vw,42px);line-height:1.25;color:#fff3cb;letter-spacing:.02em;text-shadow:0 2px 3px #05090a}
+#choice p{max-width:48ch;margin:8px auto 19px;font-size:17px;color:#d2e2db}
+#choice small{font:600 11px/2.4 system-ui;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+#options{display:flex;align-items:stretch;justify-content:center;gap:12px}
+#options button{flex:1;max-width:30ch;padding:14px 17px;background:#102229f5;min-height:54px;border:1px solid #9a7a45;color:#ffdf99}
+#options button:disabled{opacity:.45;cursor:default}#retreat{margin-top:8px;border-color:var(--gold);width:100%}#quest{color:var(--gold);font-size:16px}button:hover,#options button:focus-visible{background:#23413f;color:white}
+#options span{display:block;font:14px/1.45 system-ui;margin-top:8px;color:var(--cream)}
+@media(max-width:550px){#options{flex-direction:column}#options button{max-width:none}}
+
+/* Thin gold rules echo the bevels on the fractured dials. */
+:root{--bone:#ffe9ae;--shadow:#061619;--bronze:#966b3f}
+body{background:radial-gradient(ellipse at 49% 34%,#25473e,#091e21 64%,#051619)}
+#title{font-size:clamp(19px,2vw,27px);font-weight:500;letter-spacing:.108em;color:#ffedc3}
+#frame{box-shadow:0 15px 80px #000e0f77,0 0 0 3px #09151b,0 0 0 4px #a9844f88}
+button{transition:color .13s,border-color .13s,background-color .13s}
+button:active:not(:disabled){background-color:#203e3c}
+#book{position:absolute;left:154px;bottom:calc(100% + 15px);border-color:#dbb46677;color:var(--gold);display:flex;align-items:center;gap:8px;background:#081920dd;font-size:14px;justify-content:center}
+#book svg{width:18px;height:18px}
+.compact #book,.tight #book{min-width:38px;padding:5px 8px}
+.compact #book span,.tight #book span{display:none}
+.compact #book{left:48px}
+.tight #book{top:max(9px,env(safe-area-inset-top));right:max(104px,env(safe-area-inset-right));left:auto;bottom:auto}
+main.tight:not(.compact) #note{max-width:calc(100% - 340px)}
+#lead{position:absolute;inset:auto 12px 9px;display:flex;pointer-events:none;justify-content:center}
+#lead span{font:600 13px/1.4 system-ui;color:#f7e7bb;background:#09171bea;border:1px solid #b7814d75;padding:5px 12px;text-align:center}
+.roomy #lead{bottom:auto;top:calc(100% + 17px)}
+.roomy #lead span{border:0;background:none}
+#carry{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;color:var(--gold)}
+#carry button{border-color:#986f4488;padding:0;line-height:1;background:#09191c}
+#carry canvas{width:48px;height:48px}
+#giftInfo{color:var(--cream);font-size:14px}
+#artifacts{position:relative;margin-top:10px}
+#where{color:var(--dim);letter-spacing:.06em;font:11px system-ui;margin-top:5px}
+#openChart{width:100%;color:var(--bone);margin-top:10px}
+#returning{margin-top:7px;display:flex;flex-direction:column;gap:7px}
+#returning button{text-align:left;font-size:14px;background:#142a29}
+#returning small{display:block;color:#a2beb4;font:11px/1.7 system-ui}
+#returning strong{color:#f0c170;font-weight:400;overflow-wrap:anywhere}
+#newTrail{width:100%;margin-top:8px}
+#mode{margin-bottom:5px}
+#resume{position:sticky;bottom:0;box-shadow:0 -6px 9px #0c2024}
+#account{overflow-wrap:anywhere}
+#atlas{position:fixed;inset:0;z-index:4;overflow:auto;display:grid;place-items:center;background:radial-gradient(ellipse at 52% 40%,#153730,#07191ceF 79%);overscroll-behavior:contain}
+.folio{width:min(96vw,calc((100dvh - 158px) * 5 / 3),1440px);padding:8px 0 14px;min-width:min(95vw,416px)}
+.chart-title,.chart-strip{display:flex;align-items:center;gap:14px}
+.chart-title{margin:0 0 13px}
+.chart-title h1{font-size:clamp(20px,2.6vw,31px);font-variant:small-caps}
+.chart-title>div{flex:1;min-width:0}
+#atlas small,#mapCount{display:block;font:600 11px/1.5 system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapCount{color:var(--dim)}
+#chart{width:100%;height:auto;outline:none;box-shadow:0 7px 31px #061016ad,0 0 0 2px #997e44}
+#mapBack,#mapPrev,#mapNext{font-size:22px;line-height:1;min-width:38px}
+.chart-strip{margin-top:14px}
+.site{position:relative;max-width:240px}
+#mapKey{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+#mapPlace{margin:1px 0 0;padding:0;font-size:clamp(18px,2vw,23px);border:0;width:max-content;max-width:100%}
+#mapPlace::after{content:"⌄";color:var(--gold);font-size:.8em;margin-left:6px}
+.site:focus-within #mapPlace{color:#fff}
+#mapGo{margin-left:auto;font-weight:600;color:#102226;background:#f0c477;min-height:45px;white-space:nowrap;padding:9px 19px}
+#mapGo:hover{background:#ffde99}
+#mapHint{max-width:38ch;font-size:15px;margin:0;color:var(--cream)}
+#decision{background:radial-gradient(ellipse at 50% 38%,#0b2527c9,#030f16ec 76%);backdrop-filter:blur(3px)}
+#choice{width:min(800px,96vw)}
+#insignia{width:96px;height:96px;margin:0 auto}
+#choice small{font-size:11px;letter-spacing:.18em}
+#choice h1{font-size:clamp(27px,4vw,42px)}
+#choice p{color:#e6ddbd;line-height:1.43;max-width:56ch;text-wrap:balance}
+#options{gap:17px}
+#options button{--accent:#f8cd81;background:linear-gradient(#192c30,#0a1a23);border:1px solid #bd985477;outline-offset:3px;position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;transition:background .2s,border-color .2s}
+#options button:hover,#options button:focus-visible{border-color:var(--accent);background:linear-gradient(#263d3f,#102529)}
+#options button.give{background:linear-gradient(#183532,#0d2424);border-color:#72bdaa96}
+#options button.give:hover,#options button.give:focus-visible{background:linear-gradient(#295348,#152e32)}
+#options strong{font-size:19px;line-height:1.1;font-weight:400;color:var(--accent)}
+#options canvas{width:96px;height:96px}
+#options span{font:14px/1.4 Georgia,serif;margin:0 auto 4px;text-wrap:balance}
+#options kbd{margin-top:auto;padding:1px 6px 2px;min-width:20px;font:600 11px system-ui;color:#dbc696;border:1px solid #bf9b6377;border-radius:3px}
+#decision[data-phase=down] #options button{flex-direction:row;align-items:center;justify-content:center;gap:16px}
+#decision[data-phase=down] #options kbd{margin-top:0}
+@media(max-width:786px){.chart-strip{display:grid;grid-template-columns:40px 1fr 40px auto;gap:8px}
+#mapHint{max-width:100%;grid-column:1/-1;grid-row:2;text-align:center;font-size:14px}
+.site{justify-self:center;text-align:center}#mapGo{padding:6px 9px}#mapCount{display:none}}
+@media(max-width:570px){#options{flex-direction:column;gap:9px}#choice{padding:18px 12px}
+#choice p{font-size:15px;margin:6px auto 12px}
+#decision[data-phase=choice] #options button{display:grid;grid-template-columns:48px auto;column-gap:14px;row-gap:3px;text-align:left;padding:9px}
+#options canvas{grid-row:1/3;width:48px;height:48px}
+#options strong{font-size:17px}#options span{font-size:14px;margin:0}
+#options kbd{display:none}#mapWorld{font-size:10px}
+#options button{max-width:none;justify-content:center}#insignia{width:96px;height:96px}
+#mapPlace{font-size:17px}#atlas small{font-size:10px}
+main.compact:not(.roomy) #note{left:0;right:0;top:auto;bottom:2px;max-width:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #insignia{height:48px;width:48px}
+ #choice{padding:8px 16px}#choice p{font-size:14px;margin:3px auto 12px}
+ #options button{padding:7px 12px}#options canvas{width:48px;height:48px}#options strong{font-size:17px}
+ .folio{width:min(98vw,calc((100dvh - 73px) * 5 / 3))}
+ .chart-title h1,#mapCount,#mapHint{display:none}#mapBack{position:absolute;right:3vw;top:3vh}
+ .chart-title{display:block;margin:0}.chart-title>div{display:none}.chart-strip{display:flex;margin-top:7px}#mapPlace{font-size:15px}
+ #mapGo{min-height:36px}#atlas small{font-size:10px}
+}
+@media(pointer:coarse){#options kbd{display:none}.tall #book{top:calc(100% + 124px);bottom:auto;left:8px;right:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#resume{position:static;margin:10px 0 max(12px,env(safe-area-inset-bottom));flex:0 0 auto}
+#atlas{background:radial-gradient(ellipse at 52% 40%,#153730,#07191c 79%)}
+#resumeSaved{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0c2829f2;color:var(--bone);border-color:#a18a50}
+#statusRail{position:absolute;top:calc(100% + 19px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;color:#aebeb5;font-size:14px;pointer-events:none;line-height:1.55}
+#statusRail kbd{margin:0 3px 0 16px;color:#ffdf98;font:600 11px system-ui;letter-spacing:.02em}
+#statusRail [data-cap]{transition:color .15s}
+#statusRail [data-cap].ready{color:#fff3ac}
+#statusRail [data-cap].ready kbd{color:#a5f5dc}
+#title{letter-spacing:.115em}
+#statusRail strong{font-weight:500;color:#f1d9a6}
+#targetLabel{min-width:0}
+#statusRail>div{white-space:nowrap}
+#homeRule{letter-spacing:.16em;font:600 10px/1.4 system-ui;color:var(--gold);text-transform:uppercase}
+#journalCopy{font-size:15px;color:var(--cream)}
+#entries{min-height:0;flex:1;padding-bottom:14px}
+#reminder{font-size:13px;line-height:1.46}
+#mix{margin-top:18px}
+#history{font-size:13px}
+#quest{line-height:1.35}
+main:not(.roomy) #statusRail,main.compact #statusRail{display:none}
+#choice{overflow-wrap:anywhere}
+#mapHint{min-width:0;flex:1}
+#mapPlace{max-width:100%;white-space:normal}
+#mapGo{flex-shrink:0}
+#mapHint{line-height:1.36}
+.site{min-width:0}
+.chart-title{min-width:0}
+.folio{padding-inline:3px}
+#sound{width:136px;justify-content:center}
+.tight #sound,.compact #sound{width:40px}
+.compact:not(.tight) #book{left:47px}
+.compact #title::before,.compact #title::after{display:none}
+.compact #title{font-size:18px}
+main.compact.roomy #message{font-size:13px;white-space:normal;width:98%}
+#where{font-size:12px}
+@media(max-width:786px){
+ .chart-strip{grid-template-columns:39px minmax(0,1fr) 39px minmax(80px,auto)}
+ #mapGo{font-size:14px;line-height:1.15;white-space:normal;max-width:105px}
+ .site{min-width:0;width:100%}
+}
+@media(max-width:570px) and (orientation:portrait){
+ .chart-strip{grid-template-columns:42px 1fr 42px;gap:10px}
+ #mapGo{grid-column:1/-1;max-width:310px;justify-self:center;margin:0;width:90%;font-size:16px}
+ #mapHint{max-width:35ch;justify-self:center;text-wrap:balance}
+ #mapPlace{font-size:21px;width:auto}
+ .chart-title{margin-bottom:18px}
+ .folio{width:94vw;min-width:0}
+ main.compact.tall #sound,main.compact.tall #book,main.compact.tall #menu{transform:none;top:auto;right:auto;bottom:calc(100% + 67px);width:92px;font-size:13px;gap:7px}
+ main.compact.tall #sound{left:calc(50% - 151px)}
+ main.compact.tall #book{left:calc(50% - 46px)}
+ main.compact.tall #menu{left:calc(50% + 59px)}
+ main.compact.tall #sound span,main.compact.tall #book span{display:inline;overflow:hidden;white-space:nowrap}
+ main.compact.tall #menu{font-size:12px;padding:0 5px}
+ main.compact.tall #book{font-size:12px}
+ main.compact.tall #title{font-size:20px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #atlas{position:fixed}
+ .folio{width:min(88vw,calc((100dvh - 72px) * 5 / 3))}
+ #atlas #mapBack{right:calc(2% + env(safe-area-inset-right))}
+ #mapPlace{width:auto}
+ .chart-strip{gap:9px}
+ #mapGo{font-size:14px;padding:5px 13px;max-width:133px}
+ .site{width:auto}
+ #title::before,#title::after{display:none}
+}
+@media(pointer:coarse){
+ #touch{right:max(18px,env(safe-area-inset-right));bottom:max(19px,env(safe-area-inset-bottom));gap:7px}
+ #touch button{box-shadow:inset 0 0 0 2px #102227,0 0 0 1px #372434;min-height:46px}
+ #touch [data-act=mirror]{color:#9ce8f6;border-color:#61bfb3}
+ #touch [data-act=flare]{color:#ffc56a}
+ #touch [data-act=mend]{color:#bce7a1}
+ #touch [data-act=dash]{border-color:#ffc56a}
+ .tall #actions{top:calc(100% + 79px)}
+}
+@media(max-width:400px){#message{letter-spacing:0}#where{font-size:11px}}
+
+
+@media(orientation:landscape) and (max-height:650px){
+ .chart-strip{gap:10px}
+ #mapHint{font-size:13px;line-height:1.25;text-wrap:balance}
+ #mapGo{padding:7px 11px;min-height:38px;font-size:14px}
+ #mapPlace{font-size:18px}
+ #mapCount{font-size:10px}
+}
+@media(min-width:787px) and (max-height:540px){#mapHint{display:none}}
+main.tight:has(#resumeSaved:not([hidden])) #message{display:none}
+main.compact.tall #sound{width:auto;min-width:92px}
+main.compact.lower-space:not(.roomy) #note{top:calc(100% + 3px);bottom:auto;max-width:96%;left:50%;transform:translateX(-50%);font-size:12px;padding:3px 6px}
+main.compact.lower-space:not(.roomy) #note strong{display:none}
+main.compact.lower-space:not(.roomy):has(#actions button:not([hidden])) #note{display:none}
+</style>
+</head>
+<body>
+<main>
+<div id="frame">
+<div id="title">The Thousand Wilds</div>
+<canvas id="world" width="480" height="288" aria-label="The Thousand Wilds. Drag to walk or use WASD or arrows. Hold Shift to run. L opens the field guide."></canvas>
+<div id="message">Follow the sunbird　·　WASD move　·　J strike　·　Space dodge　·　K mirror</div>
+<div id="lead" hidden><span></span></div>
+<div id="note" role="status" hidden><strong></strong><span></span></div>
+<div id="statusRail" hidden>
+<div><strong id="targetLabel"></strong></div>
+<div><kbd>J</kbd> Strike <kbd>Space</kbd> Dodge <kbd>K</kbd> Mirror <span data-cap="flare"><kbd>F</kbd> Cast</span> <span data-cap="mend"><kbd>R</kbd> Heal</span> <kbd>E</kbd> Interact</div>
+</div>
+<div id="actions"><button id="resumeSaved" hidden></button><button id="read" hidden>Read the sun　·　E</button><button id="decode" hidden>Read the sun　·　V</button><button id="fly" hidden></button></div>
+<button id="sound" title="Toggle sound (M)" aria-label="Toggle sound" aria-pressed="false">
+<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+<path d="M2 7h3l5-4v14l-5-4H2z"/><path class="playing" d="M13 7q3 3 0 6m2-9q6 6 0 12"/><path class="muted" d="m13 7 6 6m0-6-6 6"/></svg><span>Sound · M</span></button>
+<button id="book" title="Open chart (G)" aria-label="Open chart" aria-controls="atlas">
+<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4 7 2l6 2 5-2v14l-5 2-6-2-5 2zm5-2v14m6-12v14"/></svg><span>Chart · G</span></button>
+<button id="menu" aria-label="Open field guide" aria-controls="guide" aria-expanded="false" title="Field guide (L)">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3m10-10 3-3"/><circle cx="12" cy="12" r="7"/><path d="m15 8-2 5-5 3 3-6Z" fill="currentColor"/></svg>
+Field guide</button>
+</div>
+<div id="touch" hidden>
+  <button data-act="mend">Heal</button><button data-act="flare">Cast</button>
+  <button data-act="mirror">Mirror</button><button data-act="dash">Dodge</button><button data-act="strike">Strike</button>
+</div>
+</main>
+<div id="atlas" hidden role="dialog" aria-modal="true" aria-labelledby="chart-heading">
+  <div class="folio">
+    <div class="chart-title">
+      <div><small id="mapWorld"></small><h1 id="chart-heading">The pilgrim’s chart</h1></div>
+      <span id="mapCount"></span>
+      <button id="mapBack" aria-label="Close map">×</button>
+    </div>
+    <canvas id="chart" width="480" height="288" tabindex="-1" aria-label="Select a landmark with the arrow keys. Enter calls your guide. Escape returns."></canvas>
+    <div class="chart-strip">
+      <button id="mapPrev" aria-label="Previous landmark">‹</button>
+      <div class="site">
+        <small id="mapRange"></small><h2 id="mapPlace"></h2>
+        <select id="mapKey" aria-label="Choose a destination"></select>
+      </div>
+      <button id="mapNext" aria-label="Next landmark">›</button>
+      <p id="mapHint"></p>
+      <button id="mapGo"></button>
+    </div>
+  </div>
+</div>
+
+<div id="decision" hidden role="dialog" aria-modal="true" aria-labelledby="cueHeading"><div id="choice">
+<canvas id="insignia" hidden width="48" height="48"></canvas><small></small><h1 id="cueHeading"></h1><p></p><div id="options"></div>
+</div></div>
+<aside id="guide" aria-labelledby="guide-title" hidden>
+<header><h1 id="guide-title">Field guide</h1><button id="close" aria-label="Close field guide">×</button></header>
+<div id="entries">
+<h3 id="account"></h3>
+<div id="status"><strong></strong><span></span></div>
+<p id="sighting"></p>
+<p id="history"></p>
+<h2>The broken sun</h2><p id="journalCopy">Three keepers swallowed an hour of daylight each. Free them. Then follow the shadow to Vesper Crown.</p>
+<p id="quest"></p><div id="where"></div><div id="carry"></div><p id="giftInfo" hidden></p>
+<button id="openChart">The pilgrim’s chart</button>
+<button id="retreat" hidden>Leave the ring</button>
+<div class="row"><button id="trail">Dismiss sunbird</button><button id="quiet">Peaceful walk</button></div>
+<p>Hold J or click to strike. Space alone backsteps. Move and press Space to dodge. K or right-click mirrors an incoming hit. In a court, a mirror risks one light. Leave violet ground before it flares.</p>
+<p>F sends a sunbird for four light. R spends four light and a drop to mend two hearts. A perfect dodge, mirror or uprooted bud refills the drop. E reads the sun or wakes a guardian.</p>
+<div class="row"><button id="tour">Guided walk</button><button id="home">Return to start</button></div>
+<div class="row"><button id="follow">Follow the shadow</button><button id="audio" aria-pressed="false">Sound off</button></div>
+<div id="mix">
+<p id="track">The music of this valley</p><p id="song-info">Listen with M.</p>
+<label for="music">Music<output for="music"></output></label>
+<input id="music" type="range" min="0" max="100" value="76">
+<label for="effects">World and combat<output for="effects"></output></label>
+<input id="effects" type="range" min="0" max="100" value="66">
+</div>
+<h2>Journeys</h2>
+<div id="returning"></div>
+<p id="reminder">Six recent journeys are kept in this browser. Resume at a landmark. Visiting a place through the art laboratory turns off saving for that walk.</p><label for="mode">Challenge for a new journey</label><select id="mode"><option value="wild">Wild · retries</option><option value="story">Story · gentler timing</option><option value="eclipse">Eclipse · one life</option></select>
+<button id="newTrail">Explore a new valley</button>
+<label for="seed">World seed</label>
+<form><input id="seed" maxlength="56" required autocomplete="off" spellcheck="false" autocapitalize="off"><button>Grow</button></form>
+<h2>Art laboratory</h2><label for="place">Location</label><select id="place"></select>
+<label for="gallery">Study</label><select id="gallery"></select>
+<label for="view">Render pass</label><select id="view"></select>
+<label for="sky"><span>Dusk</span><span>Noon</span></label><input id="sky" aria-label="Sunlight from dusk to noon" type="range" min="0" max="100" value="100">
+<p id="controls"></p>
+</div>
+<button id="resume">Resume exploration</button>
+</aside>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
